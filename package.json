@@ -1,0 +1,64 @@
+{
+  "name": "dsh-screenshot-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "从 DSH 输入框的 + 菜单自由框选截图并作为图片附件放进草稿，不落盘；截图时隐藏（必要时最小化）DSH 窗口。",
+  "license": "MIT",
+  "author": "Muvieny",
+  "homepage": "https://github.com/Muvieny/dsh-screenshot-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Muvieny/dsh-screenshot-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Muvieny/dsh-screenshot-studio/issues"
+  },
+  "icon": "./assets/icon.svg",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "screenshot",
+    "snip",
+    "composer"
+  ],
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.svg",
+    "./docs/*": "./docs/*"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "locale",
+    "assets",
+    "docs",
+    "src",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/build-helper.ps1",
+    "test": "node ./scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-commands",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ],
+      "platform": "web"
+    }
+  }
+}

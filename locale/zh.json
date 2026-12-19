@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "截图到输入框",
+    "description": "从输入框 + 菜单自由框选截图，先隐藏 DSH（必要时最小化），不落盘，直接把 PNG 放进草稿附件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Screenshot to Composer",
+    "description": "Free-region capture from the composer + menu. DSH hides itself (minimizes if needed), and the PNG lands in your draft without touching disk.",
+    "detail": "docs/DETAIL.md"
+  }
+}
