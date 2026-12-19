@@ -198,11 +198,21 @@ const created = []
 const released = []
 let accept = true
 let fetched
+let legacyNotice = {
+  level: 'info',
+  text: '截图已放进输入框（没有保存到本地）。发送前可继续编辑。',
+  seq: 1,
+}
+const noticeStore = {
+  getSnapshot() { return legacyNotice },
+  set(value) { legacyNotice = value },
+}
 const fakeConversation = {
   input: {
     for(scope) {
       assert.equal(scope.sessionId, 'session-test')
       return {
+        notices: noticeStore,
         addAttachments(ids) {
           notices.push({ kind: 'attached', ids: [...ids] })
           return accept
@@ -229,7 +239,14 @@ const fakeConversation = {
   },
 }
 const ctx = {
-  sessions: { scope(id) { return { sessionId: id } } },
+  sessions: {
+    list: {
+      getSnapshot() {
+        return { ids: ['session-test'], byId: { 'session-test': { sessionId: 'session-test' } } }
+      },
+    },
+    scope(id) { return { sessionId: id } },
+  },
   get(service) {
     if (service === 'commandUi') {
       return { register(value) { contribution = value; return () => {} } }
@@ -242,6 +259,7 @@ const ctx = {
   },
 }
 client.apply(ctx)
+assert.equal(legacyNotice, null, 'loading 0.1.1 clears a 0.1.0 sticky info notice')
 assert.ok(contribution)
 assert.equal(contribution.name, 'screenshot')
 assert.equal(contribution.label(), '截图')
@@ -274,7 +292,7 @@ assert.deepEqual(fetched.body, { mode: 'region' })
 assert.equal(created.length, 1)
 assert.equal(created[0].uploadImages, false)
 assert.equal(created[0].draft.kind, 'image')
-assert.ok(notices.some(item => item.level === 'info' && item.text.includes('没有保存到本地')))
+assert.equal(notices.some(item => item.level === 'info'), false, 'success is silent; no sticky info notice')
 assert.ok(notices.some(item => item.kind === 'attached' && item.ids[0] === 'attachment-1'))
 assert.equal(released.length, 0)
 console.log('✓ client: + menu action requests region, sends desktop source, creates inline draft')
@@ -297,13 +315,13 @@ sandbox.fetch = async () => new Response('{"ok":false,"error":{"code":"cancelled
   headers: { 'content-type': 'application/json' },
 })
 await contribution.ui.run(session)
-assert.ok(notices.some(item => item.level === 'info' && item.text === '已取消截图。'))
+assert.equal(notices.some(item => item.level === 'info'), false, 'cancel is silent; no sticky info notice')
 sandbox.fetch = async () => new Response('{"ok":false,"error":{"code":"window-control-failed","message":"无法隐藏或最小化 DSH 窗口。请手动最小化 DSH 后重试。"}}', {
   status: 409,
   headers: { 'content-type': 'application/json' },
 })
 await contribution.ui.run(session)
 assert.ok(notices.some(item => item.level === 'error' && item.text.includes('无法隐藏或最小化')))
-console.log('✓ client: cancel becomes a quiet info notice; window-control failure surfaces an error notice')
+console.log('✓ client: success/cancel stay silent; window-control failure surfaces a transient error toast')
 
 console.log('\nAll screenshot-studio checks passed.')

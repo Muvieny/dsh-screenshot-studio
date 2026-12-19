@@ -1,6 +1,6 @@
 {
   "name": "dsh-screenshot-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "从 DSH 输入框的 + 菜单自由框选截图并作为图片附件放进草稿，不落盘；截图时隐藏（必要时最小化）DSH 窗口。",
   "license": "MIT",
